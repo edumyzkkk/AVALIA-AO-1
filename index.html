@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Ponto | RH</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #eef2f5;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 40px auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f4f6f8;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
+            color: #888;
+        }
+
+        @media (max-width: 600px) {
+            .buttons {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Sistema de Registro de Ponto</h1>
+        <p>Recursos Humanos • Empresa XYZ</p>
+    </header>
+
+    <main>
+        <h2>Identificação do Funcionário</h2>
+        <label for="nomeFuncionario">Nome Completo</label>
+        <input type="text" id="nomeFuncionario" placeholder="Digite seu nome completo" />
+
+        <div class="buttons">
+            <button onclick="registrarPonto('Entrada')">Entrada</button>
+            <button onclick="registrarPonto('Saída para Almoço')">Saída para Almoço</button>
+            <button onclick="registrarPonto('Volta do Almoço')">Volta do Almoço</button>
+            <button onclick="registrarPonto('Saída')">Saída</button>
+        </div>
+
+        <h2>Registros de Ponto</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Hora</th>
+                    <th>Funcionário</th>
+                    <th>Tipo de Ponto</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaRegistros">
+                <!-- Registros aparecem aqui -->
+            </tbody>
+        </table>
+    </main>
+
+    <div class="footer">
+        Sistema de Ponto Profissional - Desenvolvido por ChatGPT • 2025
+    </div>
+
+    <script>
+        function registrarPonto(tipo) {
+            const nome = document.getElementById('nomeFuncionario').value.trim();
+            if (!nome) {
+                alert('Por favor, digite o nome do funcionário.');
+                return;
+            }
+
+            const agora = new Date();
+            const data = agora.toLocaleDateString();
+            const hora = agora.toLocaleTimeString();
+
+            const ultimoRegistro = JSON.parse(localStorage.getItem('ultimoRegistro') || '{}');
+
+            // Evita registros duplicados do mesmo tipo seguidos
+            if (ultimoRegistro[nome] === tipo) {
+                alert(`Você já registrou "${tipo}" como último ponto.`);
+                return;
+            }
+
+            // Cria nova linha na tabela
+            const tabela = document.getElementById('tabelaRegistros');
+            const linha = document.createElement('tr');
+
+            linha.innerHTML = `
+                <td>${data}</td>
+                <td>${hora}</td>
+                <td>${nome}</td>
+                <td>${tipo}</td>
+            `;
+
+            tabela.appendChild(linha);
+
+            // Atualiza o último registro
+            ultimoRegistro[nome] = tipo;
+            localStorage.setItem('ultimoRegistro', JSON.stringify(ultimoRegistro));
+        }
+    </script>
+
+</body>
+</html>
+
